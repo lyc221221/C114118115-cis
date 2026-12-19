@@ -8,4 +8,6 @@
 | `drop_duplicates()` 與 `df["ID"] != ""` 後只印 `資料清理完成` | 資料治理與可稽核性 | `credit_pipeline_v2.py`（資料清理段） | 未記錄或顯示受影響筆數，清理過程無法追查是否誤刪資料。 |
 | 將 `LEAK_FUTURE_DEFAULT` 納入 `feature_cols` | 資料洩漏 | `credit_pipeline_v2.py`（特徵選取段） | 預測當下無法取得或與結果相關的欄位會讓評估失真，需先核實用途與時間。 |
 | 先 `scaler.fit_transform(X)` 再 `train_test_split` | 前處理順序違規 | `credit_pipeline_v2.py`（標準化與切分段） | 在切分前用全體資料計算標準化參數，會讓測試集資訊提前參與前處理。 |
+
+
 （逐一寫下你自己在缺陷範本裡實際找到的問題，不是背一份通用檢查清單； 找到幾項就寫幾列。）
