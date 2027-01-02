@@ -5,14 +5,14 @@
 第一個決定是特徵與模型選型：只用授權當下已知、非受限的三項特徵（TRANSACTION_CHANNEL、TRANSACTION_AMOUNT、OTP_RETRY_COUNT）建模，模型採 random_forest（max_depth=3 控制複雜度並搭配 XAI 說明），不納入受限與事後欄位，避免資料洩漏與法遵風險。logistic_regression 雖延遲更低（p95 3.233 ms）且驗證 AUC 略高（0.746），但隨機森林的特徵貢獻分布較均衡、XAI 主因占比更穩定，較利於向客戶說明攔阻原因，故維持採用隨機森林。資料前處理方面，OTP_RETRY_COUNT 之 N/A 轉 0 已由 QA 認可保留。
 第二個決定是不直接上線：效能雖達標（驗證 AUC 0.7429、p95 35.219 ms），但清洗合規未通過且公平性檢查缺失，本報告以 DoD 未通過狀態交件，不等待 AI 修正；受限欄位補值須以受限欄位留空的 cleaned.csv 修正並重跑 QA 閘門，惟重新執行仍無法依要求修改，最終選型與攔阻閾值須於修正與公平性驗證完成後，再由防詐處拍板。
 # 人機分工
-DE： 執行 ETL 清洗與格式轉換（拒絕 3 筆、missing_rate 0%、統一 txn_at 為 ISO 8601 UTC、N/A 轉 0），惟其「受限欄位未補值」之說明與 report.json 及 QA 檢查結果不一致，需以實際資料重新核對。<br>
-BA： 負責商業價值詮釋與假設撰寫；依職責切分不執行模型公平性檢查或驗收判斷。<br>
-DS： 依授權當下未受限欄位進行特徵選擇與建模（max_depth=3），控管過擬合與可解釋性。<br>
-ML： 評估模型可部署性與 XAI 穩定度並提出選型判斷。<br>
-Visual： 產出 XAI 解釋與範例貢獻分解（OTP 重試 48.3%、金額 31.7%、管道 20.0%），不介入模型選型或補救決策。<br>
-QA： 執行品質閘門查核，認可 OTP_RETRY_COUNT 之 N/A 轉 0 處理，但因受限欄位被補值（中位數 50、眾數 male）而提出退件。<br>
-Client： 代表防詐處提出法遵、公平性與誤攔率監控上線前提，不涉入技術實作或補救方案。<br>
-PM由我負責： 彙整跨角色證據與矛盾點、記錄 QA 退件與未過關項目、撰寫報告並控管後續修正節點。<br><br>
+DE（AI 代理）： 執行 ETL 清洗與格式轉換（拒絕 3 筆、missing_rate 0%、統一 txn_at 為 ISO 8601 UTC、N/A 轉 0），惟其「受限欄位未補值」之說明與 report.json 及 QA 檢查結果不一致，需以實際資料重新核對。<br>
+BA（AI 代理）： 負責商業價值詮釋與假設撰寫；依職責切分不執行模型公平性檢查或驗收判斷。<br>
+DS（AI 代理）： 依授權當下未受限欄位進行特徵選擇與建模（max_depth=3），控管過擬合與可解釋性。<br>
+ML（AI 代理）： 評估模型可部署性與 XAI 穩定度並提出選型判斷。<br>
+Visual（AI 代理）： 產出 XAI 解釋與範例貢獻分解（OTP 重試 48.3%、金額 31.7%、管道 20.0%），不介入模型選型或補救決策。<br>
+QA（AI 代理）： 執行品質閘門查核，認可 OTP_RETRY_COUNT 之 N/A 轉 0 處理，但因受限欄位被補值（中位數 50、眾數 male）而提出退件。<br>
+Client（AI 代理）： 代表防詐處提出法遵、公平性與誤攔率監控上線前提，不涉入技術實作或補救方案。<br>
+PM(由我負責)： 彙整跨角色證據與矛盾點、記錄 QA 退件與未過關項目、撰寫報告並控管後續修正節點。<br><br>
 重跑方式（採用版）<br>
 1.DE 讀 raw.csv，輸出 cleaned.csv 與 report.json。BA 讀清洗檔，產生 insight_report.json。<br>
 2.DS 讀 cleaned.csv，以 TRANSACTION_CHANNEL、TRANSACTION_AMOUNT、OTP_RETRY_COUNT 建立隨機森林，輸出 model_report.json。使用分層切分，驗證集 25%、seed 42、n_estimators 200、max_depth 3、min_samples_leaf 20。前處理依報告 rebuild 設定（schema_one_hot、train_median、無縮放）。<br>
