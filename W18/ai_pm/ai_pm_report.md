@@ -12,7 +12,7 @@ ML（AI 代理）： 評估模型可部署性與 XAI 穩定度並提出選型判
 Visual（AI 代理）： 產出 XAI 解釋與範例貢獻分解（OTP 重試 48.3%、金額 31.7%、管道 20.0%），不介入模型選型或補救決策。<br>
 QA（AI 代理）： 執行品質閘門查核，認可 OTP_RETRY_COUNT 之 N/A 轉 0 處理，但因受限欄位被補值（中位數 50、眾數 male）而提出退件。<br>
 Client（AI 代理）： 代表防詐處提出法遵、公平性與誤攔率監控上線前提，不涉入技術實作或補救方案。<br>
-PM(由我負責)： 彙整跨角色證據與矛盾點、記錄 QA 退件與未過關項目、撰寫報告並控管後續修正節點。<br><br>
+PM(由學生本人負責)： 彙整跨角色證據與矛盾點、記錄 QA 退件與未過關項目、撰寫報告並控管後續修正節點。<br><br>
 重跑方式（採用版）<br>
 1.DE 讀 raw.csv，輸出 cleaned.csv 與 report.json。BA 讀清洗檔，產生 insight_report.json。<br>
 2.DS 讀 cleaned.csv，以 TRANSACTION_CHANNEL、TRANSACTION_AMOUNT、OTP_RETRY_COUNT 建立隨機森林，輸出 model_report.json。使用分層切分，驗證集 25%、seed 42、n_estimators 200、max_depth 3、min_samples_leaf 20。前處理依報告 rebuild 設定（schema_one_hot、train_median、無縮放）。<br>
