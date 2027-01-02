@@ -21,13 +21,13 @@ PM由我負責： 彙整跨角色證據與矛盾點、記錄 QA 退件與未過�
 5.重跑時先比對資料版本、筆數、切分與驗證 AUC。延遲受硬體負載影響，應在同環境重測 50 次再比 p95。
 
 # DoD 驗收檢核
-1.清洗後缺漏率（<= 5%）： 通過（回報 missing_rate 為 0%；report.json 記錄 0.0%；QA 直接量測 cleaned.csv，排除受限與事後欄位）。
-2.清洗後最少筆數（>= 50 筆）： 通過（report.json 記錄 2,497 筆）。
-3.清洗刪列比例（< 50%）： 通過（拒絕 3 筆；report.json 記錄 0.12%）。
-4.驗證集 AUC（>= 0.6）： 通過（qa_gate_report.json 的 6 個 gates 未單獨列出 AUC 閾值，由 PM 自行核對 model_report.json 與 deployment_report.json，一致記錄驗證 AUC 0.7429）。
-5.過擬合落差（<= 0.15）： 通過（qa_gate_report.json 的 6 個 gates 未單獨列出過擬合落差數值，由 PM 自行核對 model_report.json，訓練 AUC 0.7988、驗證 AUC 0.7429，落差 0.0559）。
-6.特徵合規： 通過（3 項特徵皆為授權當下可用、非受限、非事後欄位；model_report.json 的 forbidden_features_detected 為空；QA 特徵稽核通過）。
-7.清洗合規： 未通過（QA 退件確認 CARDHOLDER_AGE 補中位數 50、CARDHOLDER_GENDER 補眾數 male，與 report.json 紀錄一致，違反簡報要求；DE 說明與之矛盾，經實際查核，重新產生的檔案內容與原本相同，無法依要求修改，故不再等待修正；qa_gate_report.json 仍寫 pass，與退件矛盾；補救方法為修正清洗工具設定使受限欄位留空、重新產出 cleaned.csv 並重跑 QA，上線前必須完成，目前工具受限無法執行）。
+1.清洗後缺漏率（<= 5%）： 通過（回報 missing_rate 為 0%；report.json 記錄 0.0%；QA 直接量測 cleaned.csv，排除受限與事後欄位）。<br>
+2.清洗後最少筆數（>= 50 筆）： 通過（report.json 記錄 2,497 筆）。<br>
+3.清洗刪列比例（< 50%）： 通過（拒絕 3 筆；report.json 記錄 0.12%）。<br>
+4.驗證集 AUC（>= 0.6）： 通過（qa_gate_report.json 的 6 個 gates 未單獨列出 AUC 閾值，由 PM 自行核對 model_report.json 與 deployment_report.json，一致記錄驗證 AUC 0.7429）。<br>
+5.過擬合落差（<= 0.15）： 通過（qa_gate_report.json 的 6 個 gates 未單獨列出過擬合落差數值，由 PM 自行核對 model_report.json，訓練 AUC 0.7988、驗證 AUC 0.7429，落差 0.0559）。<br>
+6.特徵合規： 通過（3 項特徵皆為授權當下可用、非受限、非事後欄位；model_report.json 的 forbidden_features_detected 為空；QA 特徵稽核通過）。<br>
+7.清洗合規： 未通過（QA 退件確認 CARDHOLDER_AGE 補中位數 50、CARDHOLDER_GENDER 補眾數 male，與 report.json 紀錄一致，違反簡報要求；DE 說明與之矛盾，經實際查核，重新產生的檔案內容與原本相同，無法依要求修改，故不再等待修正；qa_gate_report.json 仍寫 pass，與退件矛盾；補救方法為修正清洗工具設定使受限欄位留空、重新產出 cleaned.csv 並重跑 QA，上線前必須完成，目前工具受限無法執行）。<br>
 8.推論延遲 p95（<= 200 ms）： 通過（deployment_report.json 記錄 35.219 ms，50 次試驗）。
 9.XAI 覆蓋率（>= 60%）： 通過（xai_report.json 記錄 100%）。
 10.XAI 主要理由占比（>= 35%）： 通過（範例案件 OTP_RETRY_COUNT 佔 48.3%，已達門檻；xai_report.json 記錄覆蓋率 100%。註：48.3% 為範例案件的貢獻分解，全體逐筆占比仍待沙箱明細核對；特徵僅 3 個時此門檻較易通過，解釋品質仍以客戶說明為準）。
